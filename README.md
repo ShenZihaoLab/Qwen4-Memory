@@ -6,6 +6,8 @@
 
 ## 简体中文
 
+**通用版 1.1 · Q2 / Q3 / Q4 / Q6 / Q8**　三个版本都按本机服务的模型 ID 连接。量化由推理服务处理。启动器优先选择唯一已加载的匹配项，否则要求唯一候选。五档均通过模拟接口测试，真实模型实测仅覆盖 Q4。[实测数据](#实测数据)
+
 Qwen4-35B-A3B 可以在新对话中找回你之前说过的偏好和项目约定。独立聊天程序把记忆保存在本机，不改模型权重。三个版本都支持自动提取、分类、检索和删除，均可脱离 DSH 运行。
 
 | 版本与下载 | 适合谁 |
@@ -16,11 +18,13 @@ Qwen4-35B-A3B 可以在新对话中找回你之前说过的偏好和项目约定
 
 独立聊天选 02 即可获得与 03 相同的加密保护。密码仅保护记忆文件，不覆盖聊天日志。
 
-[快速开始 ↓](#start) · Node.js 22+ · `node local-chat.js`
+[快速开始 ↓](#start) · Node.js 22+ · `node start.js`
 
 <a id="en"></a>
 
 ## English
+
+**Universal 1.1 · Q2 / Q3 / Q4 / Q6 / Q8** — All editions use the local server’s model ID. Run `node start.js --check` to display the selection. Set `Q4_MODEL` to the exact ID for aliases, multiple candidates or servers without model discovery. Set it explicitly in DSH. All five routes were tested with mocks. Only Q4 was benchmarked with real weights. [Benchmarks](#benchmarks)
 
 Qwen4-35B-A3B Memory helps your local Qwen4-35B-A3B remember preferences and project decisions across chats. All three editions extract, organize, retrieve and delete memories on your computer. They run without DSH and leave model weights unchanged.
 
@@ -32,7 +36,7 @@ Qwen4-35B-A3B Memory helps your local Qwen4-35B-A3B remember preferences and pro
 
 For standalone chat, 02 and 03 offer the same protection. Encryption covers the memory file only. Chat logs may still contain sensitive information.
 
-[Quick start ↓](#start) · Node.js 22+ · `node local-chat.js`
+[Quick start ↓](#start) · Node.js 22+ · `node start.js`
 
 ### Benchmarks
 
@@ -59,7 +63,7 @@ flowchart LR
 
 Basic saved 9 facts inline and Password saved 8. Each had only 3 successful post-reply writes. Timing excludes reply generation and one Password attempt without a write. Different inputs prevent attributing extraction speed to encryption.
 
-Reproduce from the full repository with the model loaded. Substitute the exact served ID. [Measured summary](benchmarks/summary.json)
+Reproduce from the full repository with the model loaded. Substitute the exact served ID. [Measured summary](https://github.com/1423141313-netizen/Qwen4-Memory/blob/main/benchmarks/summary.json)
 
 ```sh
 node benchmarks/run-benchmark.mjs --port 8080 --model qwen4-35b-a3b-custom-modelscope-q4-xl-t2 --output benchmarks/results/run.json
@@ -69,6 +73,8 @@ node benchmarks/summarize.mjs benchmarks/results/run.json
 <a id="ja"></a>
 
 ## 日本語
+
+**共通版 1.1 · Q2 / Q3 / Q4 / Q6 / Q8**　全版でモデル ID を自動検出します。候補が複数ある場合や DSH では、正確な ID を `Q4_MODEL` に設定してください。5 種類の接続は模擬環境で確認し、実モデルの測定は Q4 のみで行いました。
 
 ローカルの Qwen4-35B-A3B が、別の会話でも好みやプロジェクトの決定事項を思い出せるようにします。全版で記憶の自動抽出、分類、検索、削除が可能です。記憶は端末内に保存され、モデルの重みは変わりません。DSH なしでも使えます。
 
@@ -80,11 +86,13 @@ node benchmarks/summarize.mjs benchmarks/results/run.json
 
 単独で使う場合、02 と 03 の保護機能は同じです。暗号化の対象は記憶ファイルのみで、会話ログは対象外です。
 
-[使い始める ↓](#start) · Node.js 22+ · `node local-chat.js`
+[使い始める ↓](#start) · Node.js 22+ · `node start.js`
 
 <a id="es"></a>
 
 ## Español
+
+**Universal 1.1 · Q2 / Q3 / Q4 / Q6 / Q8**. Las tres ediciones detectan el ID del modelo. Si hay varios candidatos o usas DSH, indica el ID exacto en `Q4_MODEL`. Se probaron las cinco rutas con un servidor simulado y solo Q4 con pesos reales.
 
 Qwen4-35B-A3B Memory puede recordar tus preferencias y las decisiones de tus proyectos entre conversaciones. Las tres ediciones extraen, clasifican, recuperan y eliminan recuerdos en tu equipo. Funcionan sin DSH y mantienen intactos los pesos del modelo.
 
@@ -96,11 +104,13 @@ Qwen4-35B-A3B Memory puede recordar tus preferencias y las decisiones de tus pro
 
 En el chat independiente, 02 y 03 ofrecen la misma protección. El cifrado solo cubre el archivo de memoria y deja fuera los registros del chat.
 
-[Inicio rápido ↓](#start) · Node.js 22+ · `node local-chat.js`
+[Inicio rápido ↓](#start) · Node.js 22+ · `node start.js`
 
 <a id="ru"></a>
 
 ## Русский
+
+**Универсальная версия 1.1 · Q2 / Q3 / Q4 / Q6 / Q8**. Все три редакции определяют ID модели. Если вариантов несколько или используется DSH, задайте точный ID в `Q4_MODEL`. Все пять вариантов проверены на имитаторе сервера, с реальными весами проверен только Q4.
 
 Локальная модель Qwen4-35B-A3B может использовать ваши предпочтения и решения по проектам в новых диалогах. Все три версии извлекают сведения из беседы, распределяют их по категориям и позволяют искать и удалять записи. Данные хранятся на компьютере. Веса модели не меняются. DSH не требуется.
 
@@ -112,20 +122,20 @@ En el chat independiente, 02 y 03 ofrecen la misma protección. El cifrado solo 
 
 В отдельном чате версии 02 и 03 обеспечивают одинаковую защиту. Шифрование распространяется только на файл памяти. Журналы чата могут содержать личные данные.
 
-[Быстрый старт ↓](#start) · Node.js 22+ · `node local-chat.js`
+[Быстрый старт ↓](#start) · Node.js 22+ · `node start.js`
 
-[basic]: https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/Qwen4-Basic.zip
-[password]: https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/Qwen4-Password.zip
-[locked]: https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/Qwen4-Locked.zip
+[basic]: https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/universal/Qwen4-Basic.zip
+[password]: https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/universal/Qwen4-Password.zip
+[locked]: https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/universal/Qwen4-Locked.zip
 
 <a id="start"></a>
 
 ## 快速开始 · Quick start
 
-- **EN** Start an OpenAI-compatible local Qwen4-35B-A3B server with tool calling. Extract one ZIP and run `node local-chat.js` in its folder.
-- **JA** ツール呼び出しに対応した OpenAI 互換の Qwen4-35B-A3B サーバーをローカルで起動し、ZIP を展開したフォルダーで `node local-chat.js` を実行します。
-- **ES** Inicia un servidor local de Qwen4-35B-A3B compatible con la API de OpenAI y las llamadas a herramientas. Descomprime el ZIP y ejecuta `node local-chat.js` en esa carpeta.
-- **RU** Запустите локальный сервер Qwen4-35B-A3B с поддержкой API OpenAI и вызова инструментов. Распакуйте архив и выполните `node local-chat.js` в папке с файлами.
+- **EN** Start an OpenAI-compatible local Qwen4-35B-A3B server with tool calling. Extract one ZIP and run `node start.js` in its folder.
+- **JA** ツール呼び出しに対応した OpenAI 互換の Qwen4-35B-A3B サーバーをローカルで起動し、ZIP を展開したフォルダーで `node start.js` を実行します。
+- **ES** Inicia un servidor local de Qwen4-35B-A3B compatible con la API de OpenAI y las llamadas a herramientas. Descomprime el ZIP y ejecuta `node start.js` en esa carpeta.
+- **RU** Запустите локальный сервер Qwen4-35B-A3B с поддержкой API OpenAI и вызова инструментов. Распакуйте архив и выполните `node start.js` в папке с файлами.
 
 `http://127.0.0.1:8080/v1` · `Q4_MODEL` · `Q4_PORT` · `/memory` · `/new` · `/exit`
 
@@ -134,7 +144,9 @@ En el chat independiente, 02 y 03 ofrecen la misma protección. El cifrado solo 
 
 在本机和 Qwen4-35B-A3B 聊天，让它在下一次对话中找回你的偏好和项目约定。程序在回复后提取长期事实，按六类保存，下次聊天时用中英文关键词检索，向模型提供最多两条摘要。模型还可以调用保存、搜索、最近记录和删除工具。记忆保存在外部文件，模型权重不变。只有通过本程序或接入它的客户端聊天才会使用记忆。本项目为 Qwen4-35B-A3B 提供本地长期记忆；接入 DSH 时需使用相同的模型配置。
 
-仓库根目录默认为 01。各包的 edition.js 指定版本。下载校验值见 [SHA256SUMS](https://github.com/1423141313-netizen/Qwen4-Memory/blob/main/downloads/SHA256SUMS.txt)。三个版本分别使用用户主目录下的 `.qwen4-memory-kit/edition-1`、`edition-2`、`edition-3`。同一版本的终端和 DSH 共用一个库。程序不会扫描或导入旧库。
+[旧版 1.0 与原始校验值](https://github.com/1423141313-netizen/Qwen4-Memory/tree/main/downloads)保留用于复现实测。通用版沿用同版次的存储目录，更换量化不会清空记忆。
+
+仓库根目录默认为 01。各包的 edition.js 指定版本。下载校验值见 [SHA256SUMS](https://github.com/1423141313-netizen/Qwen4-Memory/blob/main/downloads/universal/SHA256SUMS.txt)。三个版本分别使用用户主目录下的 `.qwen4-memory-kit/edition-1`、`edition-2`、`edition-3`。同一版本的终端和 DSH 共用一个库。程序不会扫描或导入旧库。
 
 ### 实测数据
 
@@ -161,7 +173,7 @@ flowchart LR
 
 基础版有 9 条、密码版有 8 条在回复过程中直接保存。两版各有 3 次成功的回复后写入计时，不计回复生成时间和密码版一次未写入的尝试。计时输入不同，不能据此判断加密让提取更快。
 
-复现时下载完整仓库，先加载本地模型，将命令中的 ID 换成实际服务 ID。[查看实测汇总](benchmarks/summary.json)
+复现时下载完整仓库，先加载本地模型，将命令中的 ID 换成实际服务 ID。[查看实测汇总](https://github.com/1423141313-netizen/Qwen4-Memory/blob/main/benchmarks/summary.json)
 
 ```sh
 node benchmarks/run-benchmark.mjs --port 8080 --model qwen4-35b-a3b-custom-modelscope-q4-xl-t2 --output benchmarks/results/run.json
@@ -171,9 +183,9 @@ node benchmarks/summarize.mjs benchmarks/results/run.json
 ### 安装与启动
 
 1. 准备 Node.js 22 或更新版本，以及已经加载 Qwen4-35B-A3B 的本地 OpenAI 兼容服务。服务需要支持工具调用，响应中的 model 须和请求一致。下载包不含模型和推理服务。
-2. 解压一个版本，在 package.json 所在目录打开终端。运行 `node --test test.js` 可以先做离线自检。
-3. 默认请求 `http://127.0.0.1:8080/v1/chat/completions`，默认模型 ID 为 `qwen4-35b-a3b-ud-q4_k_xl`，对应本地 Qwen4-35B-A3B 服务。若你的服务实际返回的 ID 不同，在当前 PowerShell 窗口设置 `$env:Q4_MODEL = '服务实际返回的模型ID'`，需要时也设置 `$env:Q4_PORT = '8080'`。
-4. 运行 `node local-chat.js`。02 和 03 初次使用时设置并确认至少 12 个字符的密码。输入时不回显。以后每次启动需要解锁。只想查看记忆可以运行 `node local-chat.js --list`。
+2. 解压一个版本，在 package.json 所在目录打开终端。运行 `node --test test.js models.test.js` 可以先做离线自检。
+3. 运行 `node start.js --check` 确认模型 ID。默认访问 `http://127.0.0.1:8080/v1/models`。端口不同可设置 `$env:Q4_PORT = "8081"`。若服务使用自定义别名、未提供模型列表或存在多个候选，请在当前 PowerShell 窗口设置 `$env:Q4_MODEL = "实际模型ID"`。手动设置会跳过识别，--check 仅显示选择结果，不验证推理。
+4. 运行 `node start.js`。02 和 03 初次使用时设置并确认至少 12 个字符的密码。输入时不回显。以后每次启动需要解锁。只想查看记忆可以运行 `node start.js --list`。
 
 试一试，在聊天中依次输入以下内容。用 /memory 检查实际保存结果。
 
@@ -191,7 +203,7 @@ node benchmarks/summarize.mjs benchmarks/results/run.json
 
 ## 可选接入 DSH
 
-先在独立终端初始化所选版本。使用单独的 DSH 测试 Profile，避免同时加载其他记忆插件。通过宿主的本地 bundle 安装功能（install_bundle）选择解压目录，入口为 dsh.js，注册文件为 cordis.patch.yml。确保宿主使用相同的 Q4_MODEL、Q4_PORT 和本机回环地址，提供商 ID 默认 local-qwen4，可用 Q4_PROVIDER 调整。选择本地模型并新建根会话。设置 bundle 配置 autoRetain 为 false 可关闭 DSH 自动整理。
+先在独立终端初始化所选版本。使用单独的 DSH 测试 Profile，避免同时加载其他记忆插件。通过宿主的本地 bundle 安装功能（install_bundle）选择解压目录，入口为 dsh.js，注册文件为 cordis.patch.yml。独立启动器不会更改 DSH 配置。请在宿主环境显式指定 Q4_MODEL（与 --check 输出完全一致），重启测试宿主。旧入口 local-chat.js 和 DSH 未配置时沿用旧版 Q4 默认 ID。确保宿主使用相同的 Q4_MODEL、Q4_PORT 和本机回环地址，提供商 ID 默认 local-qwen4，可用 Q4_PROVIDER 调整。选择本地模型并新建根会话。设置 bundle 配置 autoRetain 为 false 可关闭 DSH 自动整理。
 
 02 和 03 的桌面解锁依赖 Windows PowerShell 和 WPF。仅在独立密码框输入密码，取消或超时将中断访问。解锁按宿主会话对象缓存，退出宿主后重新验证。03 在本地模型进入执行步骤时锁定会话，拦截 model.select，并在 pre-step 和提示词阶段再次检查。重开会话时根据保留的本地请求头或记忆标记恢复锁定。要用其他模型请新建会话。
 

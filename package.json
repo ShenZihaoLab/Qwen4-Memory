@@ -1,6 +1,6 @@
 {
   "name": "qwen4-memory-kit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Local long-term memory for Qwen4-35B-A3B",
@@ -15,8 +15,8 @@
     "./vault": "./vault.js"
   },
   "scripts": {
-    "start": "node local-chat.js",
-    "test": "node --test test.js"
+    "start": "node start.js",
+    "test": "node --test test.js models.test.js"
   },
   "dsh": {
     "bundle": {
