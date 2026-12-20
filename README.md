@@ -6,7 +6,7 @@
 
 ## 简体中文
 
-**通用版 1.3.0 · 仅面向 Qwen4-35B-A3B**　三个版本均按本地服务提供的模型 ID 连接，不限定量化后缀。量化文件由推理服务加载。[量化与自定义名称](#quant) · [实测数据](#实测数据)
+**通用版 1.3.1 · 仅面向 Qwen4-35B-A3B**　三个版本均按本地服务提供的模型 ID 连接，不限定量化后缀。量化文件由推理服务加载。[量化与自定义名称](#quant) · [实测数据](#实测数据)
 
 Qwen4 Memory 在本机保存偏好和项目约定，供 Qwen4-35B-A3B 跨会话检索。三个版本均支持自动提取、分类、检索和删除，可独立运行，也可接入 DeepSeek Harness。
 
@@ -24,7 +24,7 @@ Qwen4 Memory 在本机保存偏好和项目约定，供 Qwen4-35B-A3B 跨会话�
 
 ## English
 
-**1.3.0 · Qwen4-35B-A3B only**. All three editions use the local server’s model ID. Quantization suffixes are unrestricted. The server must load the weights and support tool calling. [Model IDs and aliases](#model-ids) · [Benchmarks](#benchmarks--original-q4-run)
+**1.3.1 · Qwen4-35B-A3B only**. All three editions use the local server’s model ID. Quantization suffixes are unrestricted. The server must load the weights and support tool calling. [Model IDs and aliases](#model-ids) · [Benchmarks](#benchmarks--original-q4-run)
 
 Qwen4-35B-A3B Memory helps your local Qwen4-35B-A3B remember preferences and project decisions across chats. All three editions extract, organize, retrieve and delete memories on your computer. They run without DeepSeek Harness and leave model weights unchanged.
 
@@ -91,7 +91,7 @@ flowchart LR
 
 Basic saved 9 facts inline and Password saved 8. Each had only 3 successful post-reply writes. Timing excludes reply generation and one Password attempt without a write. Different inputs prevent attributing extraction speed to encryption.
 
-Reproduce from the full repository with the model loaded. Substitute the exact served ID. [Measured summary](https://github.com/1423141313-netizen/Qwen4-Memory/blob/main/benchmarks/summary.json)
+Reproduce from the full repository with the model loaded. Substitute the exact served ID. [Measured summary](https://github.com/ShenZihaoLab/Qwen4-Memory/blob/main/benchmarks/summary.json)
 
 ```sh
 node benchmarks/run-benchmark.mjs --port 8080 --model qwen4-35b-a3b-custom-modelscope-q4-xl-t2 --output benchmarks/results/run.json
@@ -102,7 +102,7 @@ node benchmarks/summarize.mjs benchmarks/results/run.json
 
 ## 日本語
 
-**1.3.0 · Qwen4-35B-A3B 専用**　量子化名の制限はありません。ツール呼び出し対応のローカルサービスでモデルを読み込み、`node start.js --models` で ID を確認してください。別名や DeepSeek Harness では `Q4_MODEL` に正確な ID を設定します。実測は Q4 の一構成のみです。
+**1.3.1 · Qwen4-35B-A3B 専用**　量子化名の制限はありません。ツール呼び出し対応のローカルサービスでモデルを読み込み、`node start.js --models` で ID を確認してください。別名や DeepSeek Harness では `Q4_MODEL` に正確な ID を設定します。実測は Q4 の一構成のみです。
 
 ローカルの Qwen4-35B-A3B が、別の会話でも好みやプロジェクトの決定事項を思い出せるようにします。全版で記憶の自動抽出、分類、検索、削除が可能です。記憶は端末内に保存され、モデルの重みは変わりません。DeepSeek Harness なしでも使えます。
 
@@ -120,7 +120,7 @@ node benchmarks/summarize.mjs benchmarks/results/run.json
 
 ## Español
 
-**1.3.0 · Solo Qwen4-35B-A3B**. Las tres ediciones admiten sufijos de cuantización nuevos si el servidor local carga el modelo y permite llamadas a herramientas. Usa `node start.js --models` para ver los IDs. Para alias o DeepSeek Harness, configura `Q4_MODEL` con el ID exacto. Solo se midió una variante Q4 con pesos reales.
+**1.3.1 · Solo Qwen4-35B-A3B**. Las tres ediciones admiten sufijos de cuantización nuevos si el servidor local carga el modelo y permite llamadas a herramientas. Usa `node start.js --models` para ver los IDs. Para alias o DeepSeek Harness, configura `Q4_MODEL` con el ID exacto. Solo se midió una variante Q4 con pesos reales.
 
 Qwen4-35B-A3B Memory puede recordar tus preferencias y las decisiones de tus proyectos entre conversaciones. Las tres ediciones extraen, clasifican, recuperan y eliminan recuerdos en tu equipo. Funcionan sin DeepSeek Harness y mantienen intactos los pesos del modelo.
 
@@ -138,7 +138,7 @@ En el chat independiente, 02 y 03 ofrecen la misma protección. El cifrado solo 
 
 ## Русский
 
-**1.3.0 · Только Qwen4-35B-A3B**. Суффикс квантования не ограничен. Локальный сервер должен загрузить модель и поддерживать вызовы инструментов. Команда `node start.js --models` выводит ID. Для псевдонима или DeepSeek Harness укажите точный ID в `Q4_MODEL`. С реальными весами проверена одна сборка Q4.
+**1.3.1 · Только Qwen4-35B-A3B**. Суффикс квантования не ограничен. Локальный сервер должен загрузить модель и поддерживать вызовы инструментов. Команда `node start.js --models` выводит ID. Для псевдонима или DeepSeek Harness укажите точный ID в `Q4_MODEL`. С реальными весами проверена одна сборка Q4.
 
 Локальная модель Qwen4-35B-A3B может использовать ваши предпочтения и решения по проектам в новых диалогах. Все три версии извлекают сведения из беседы, распределяют их по категориям и позволяют искать и удалять записи. Данные хранятся на компьютере. Веса модели не меняются. DeepSeek Harness не требуется.
 
@@ -152,9 +152,9 @@ En el chat independiente, 02 y 03 ofrecen la misma protección. El cifrado solo 
 
 [Быстрый старт ↓](#start) · Node.js 22+ · `node start.js`
 
-[basic]: https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/universal/Qwen4-Basic.zip
-[password]: https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/universal/Qwen4-Password.zip
-[locked]: https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/universal/Qwen4-Locked.zip
+[basic]: https://github.com/ShenZihaoLab/Qwen4-Memory/raw/refs/heads/main/downloads/universal/Qwen4-Basic.zip
+[password]: https://github.com/ShenZihaoLab/Qwen4-Memory/raw/refs/heads/main/downloads/universal/Qwen4-Password.zip
+[locked]: https://github.com/ShenZihaoLab/Qwen4-Memory/raw/refs/heads/main/downloads/universal/Qwen4-Locked.zip
 
 <a id="start"></a>
 
@@ -172,9 +172,9 @@ En el chat independiente, 02 y 03 ofrecen la misma protección. El cifrado solo 
 
 在本机和 Qwen4-35B-A3B 聊天，让它在下一次对话中找回你的偏好和项目约定。程序在回复后提取长期事实，按六类保存，下次聊天时用中英文关键词检索，向模型提供最多两条摘要。模型还可以调用保存、搜索、最近记录和删除工具。记忆保存在外部文件，模型权重不变。只有通过本程序或接入它的客户端聊天才会使用记忆。本项目为 Qwen4-35B-A3B 提供本地长期记忆；接入 DeepSeek Harness 时需使用相同的模型配置。
 
-[旧版 1.0 与原始校验值](https://github.com/1423141313-netizen/Qwen4-Memory/tree/main/downloads)保留用于复现实测。通用版沿用同版次的存储目录，更换量化不会清空记忆。
+[旧版 1.0 与更新后的校验值](https://github.com/ShenZihaoLab/Qwen4-Memory/tree/main/downloads)保留用于复现实测。旧版仅更新包内说明链接，程序文件保持不变。旧版仅更新包内说明链接，程序文件保持不变。旧版仅更新包内说明链接，程序文件保持不变。通用版沿用同版次的存储目录，更换量化不会清空记忆。
 
-仓库根目录默认为 01。各包的 edition.js 指定版本。下载校验值见 [SHA256SUMS](https://github.com/1423141313-netizen/Qwen4-Memory/blob/main/downloads/universal/SHA256SUMS.txt)。三个版本分别使用用户主目录下的 `.qwen4-memory-kit/edition-1`、`edition-2`、`edition-3`。同一版本的终端和 DeepSeek Harness 共用一个库。程序不会扫描或导入旧库。
+仓库根目录默认为 01。各包的 edition.js 指定版本。下载校验值见 [SHA256SUMS](https://github.com/ShenZihaoLab/Qwen4-Memory/blob/main/downloads/universal/SHA256SUMS.txt)。三个版本分别使用用户主目录下的 `.qwen4-memory-kit/edition-1`、`edition-2`、`edition-3`。同一版本的终端和 DeepSeek Harness 共用一个库。程序不会扫描或导入旧库。
 
 <a id="quant"></a>
 
@@ -256,7 +256,7 @@ flowchart LR
 
 基础版有 9 条、密码版有 8 条在回复过程中直接保存。两版各有 3 次成功的回复后写入计时，不计回复生成时间和密码版一次未写入的尝试。计时输入不同，不能据此判断加密让提取更快。
 
-复现时下载完整仓库，先加载本地模型，将命令中的 ID 换成实际服务 ID。[查看实测汇总](https://github.com/1423141313-netizen/Qwen4-Memory/blob/main/benchmarks/summary.json)
+复现时下载完整仓库，先加载本地模型，将命令中的 ID 换成实际服务 ID。[查看实测汇总](https://github.com/ShenZihaoLab/Qwen4-Memory/blob/main/benchmarks/summary.json)
 
 ```sh
 node benchmarks/run-benchmark.mjs --port 8080 --model qwen4-35b-a3b-custom-modelscope-q4-xl-t2 --output benchmarks/results/run.json
