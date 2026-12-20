@@ -57,29 +57,3 @@ test('incidental overlap and English substrings do not promote high-priority mem
   await expectHit('devkit','EN');
   for (const query of ['What is an edit?', 'What is the weather?', '规则规则规则？','请介绍篮球的计分规则。','如何拍摄城市夜景？','!!!']) await expectMiss(query);
 });
-test('DSH mock uses only the current user input and clears it at turn end', async () => {
-  const { install } = await import('./dsh.js');
-  const hooks = {};
-  let section, tools;
-  const ctx = {
-    on(name,fn) { hooks[name]=fn; }, inject() {},
-    tools:{ include(o){ tools=o; },guard(){} },
-    systemPrompt:{ section(o){section=o;} }
-  };
-  install(ctx,{autoRetain:false},()=>config.codec);
-  const modelSelection = {provider:LOCAL_PROVIDER,model:LOCAL_MODEL};
-  const agent = {id:'test',model:{current:()=>modelSelection},session:{seq:0,header:{id:'test',isSeeded:false}}};
-  const toolStep={agent,declarations:tools.getAll(agent)};
-  const prompt=()=>section.text({agent,modelSelection,toolStep});
-  const step=text=>hooks['agent/pre-step']({agent,modelSelection,turn:{},messages:[
-    {source:{kind:'user'},content:[{type:'text',text}]}
-  ]},async()=>({kind:'enter'}));
-  assert.doesNotMatch(prompt(),/\n- /);
-  await step('白桦仓');
-  assert.match(prompt(),/白桦仓/);
-  await step('足球比赛的越位规则是什么？');
-  assert.doesNotMatch(prompt(),/\n- /);
-  await step('飞船');
-  hooks['agent/turn-stopping']({agent});
-  assert.doesNotMatch(prompt(),/\n- /);
-});
