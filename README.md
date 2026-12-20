@@ -1,20 +1,110 @@
 # Qwen4 Memory · 千问 4 本地长期记忆
 
-Local long-term memory for Qwen4. Run a standalone chat against a loopback model server. No DSH installation or npm dependencies required.
+[简体中文](#zh) · [English](#en) · [日本語](#ja) · [Español](#es) · [Русский](#ru)
+
+<a id="zh"></a>
+
+## 简体中文
+
+千问 4 可以在新对话中找回你之前说过的偏好和项目约定。独立聊天程序把记忆保存在本机，不改模型权重。三个版本都支持自动提取、分类、检索和删除，均可脱离 DSH 运行。
+
+| 版本与下载 | 适合谁 |
+| --- | --- |
+| [01 基础版][basic] | 想快速体验跨会话记忆。用明文 JSONL 保存，可直接查看文件，无需密码。 |
+| [02 密码版][password] | 想保护磁盘上的记忆文件。启动时输入密码解锁，DSH 中每个会话单独解锁，仍可切换模型。 |
+| [03 密码与会话锁版][locked] | 担心切换模型时带出聊天历史。保留密码版的加密功能，在 DSH 会话中使用本地千问 4 后阻止切换模型。要换模型请新建会话。 |
+
+独立聊天选 02 即可获得与 03 相同的加密保护。密码仅保护记忆文件，不覆盖聊天日志。
+
+[快速开始 ↓](#start) · Node.js 22+ · `node local-chat.js`
+
+<a id="en"></a>
+
+## English
+
+Qwen4 Memory helps your local Qwen4 remember preferences and project decisions across chats. All three editions extract, organize, retrieve and delete memories on your computer. They run without DSH and leave model weights unchanged.
+
+| Edition & download | When to choose it |
+| --- | --- |
+| [01 Basic][basic] | Try cross-chat recall with a readable JSONL file. No password required. |
+| [02 Password][password] | Encrypt the memory file on disk. Unlock it at startup and separately for each DSH session. You can still switch models. |
+| [03 Password + Session Lock][locked] | Get the same encryption and prevent model changes in a DSH conversation once you use local Qwen4. Start a new conversation to change models. |
+
+For standalone chat, 02 and 03 offer the same protection. Encryption covers the memory file only. Chat logs may still contain sensitive information.
+
+[Quick start ↓](#start) · Node.js 22+ · `node local-chat.js`
+
+<a id="ja"></a>
+
+## 日本語
+
+ローカルの Qwen4 が、別の会話でも好みやプロジェクトの決定事項を思い出せるようにします。全版で記憶の自動抽出、分類、検索、削除が可能です。記憶は端末内に保存され、モデルの重みは変わりません。DSH なしでも使えます。
+
+| ダウンロード | 選び方 |
+| --- | --- |
+| [01 基本版][basic] | まず試したい方に。パスワードは不要で、記憶を平文の JSONL ファイルで確認できます。 |
+| [02 パスワード版][password] | 記憶ファイルを暗号化したい方に。起動時と DSH の各セッションでパスワードを入力します。モデルの切り替えは可能です。 |
+| [03 パスワード＋セッションロック版][locked] | 暗号化に加え、DSH でローカルの Qwen4 を使った後は、その会話内でモデルの切り替えを禁止します。別のモデルを使うには新しい会話を始めてください。 |
+
+単独で使う場合、02 と 03 の保護機能は同じです。暗号化の対象は記憶ファイルのみで、会話ログは対象外です。
+
+[使い始める ↓](#start) · Node.js 22+ · `node local-chat.js`
+
+<a id="es"></a>
+
+## Español
+
+Qwen4 puede recordar tus preferencias y las decisiones de tus proyectos entre conversaciones. Las tres ediciones extraen, clasifican, recuperan y eliminan recuerdos en tu equipo. Funcionan sin DSH y mantienen intactos los pesos del modelo.
+
+| Edición y descarga | Cuándo elegirla |
+| --- | --- |
+| [01 Básica][basic] | Para probar la memoria entre conversaciones. Guarda los datos en un archivo JSONL de texto plano sin contraseña. |
+| [02 Con contraseña][password] | Para cifrar el archivo de memoria. Introduce la contraseña al iniciar el programa y en cada sesión de DSH. Puedes cambiar de modelo. |
+| [03 Contraseña y bloqueo de sesión][locked] | Añade al cifrado un bloqueo en DSH. Tras usar Qwen4 local, tendrás que abrir otra conversación para cambiar de modelo. |
+
+En el chat independiente, 02 y 03 ofrecen la misma protección. El cifrado solo cubre el archivo de memoria y deja fuera los registros del chat.
+
+[Inicio rápido ↓](#start) · Node.js 22+ · `node local-chat.js`
+
+<a id="ru"></a>
+
+## Русский
+
+Локальная модель Qwen4 может использовать ваши предпочтения и решения по проектам в новых диалогах. Все три версии извлекают сведения из беседы, распределяют их по категориям и позволяют искать и удалять записи. Данные хранятся на компьютере. Веса модели не меняются. DSH не требуется.
+
+| Версия и загрузка | Как выбрать |
+| --- | --- |
+| [01 Базовая][basic] | Чтобы попробовать память между диалогами. Записи хранятся в открытом виде в файле JSONL. Пароль не нужен. |
+| [02 С паролем][password] | Чтобы зашифровать файл памяти. Введите пароль при запуске и отдельно в каждом сеансе DSH. Модель можно менять. |
+| [03 С паролем и блокировкой модели][locked] | Помимо шифрования, в DSH действует блокировка. После использования локальной Qwen4 сменить модель можно только в новом диалоге. |
+
+В отдельном чате версии 02 и 03 обеспечивают одинаковую защиту. Шифрование распространяется только на файл памяти. Журналы чата могут содержать личные данные.
+
+[Быстрый старт ↓](#start) · Node.js 22+ · `node local-chat.js`
+
+[basic]: https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/Qwen4-Basic.zip
+[password]: https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/Qwen4-Password.zip
+[locked]: https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/Qwen4-Locked.zip
+
+<a id="start"></a>
+
+## 快速开始 · Quick start
+
+- **EN** Start an OpenAI-compatible local Qwen4 server with tool calling. Extract one ZIP and run `node local-chat.js` in its folder.
+- **JA** ツール呼び出しに対応した OpenAI 互換の Qwen4 サーバーをローカルで起動し、ZIP を展開したフォルダーで `node local-chat.js` を実行します。
+- **ES** Inicia un servidor local de Qwen4 compatible con la API de OpenAI y las llamadas a herramientas. Descomprime el ZIP y ejecuta `node local-chat.js` en esa carpeta.
+- **RU** Запустите локальный сервер Qwen4 с поддержкой API OpenAI и вызова инструментов. Распакуйте архив и выполните `node local-chat.js` в папке с файлами.
+
+`http://127.0.0.1:8080/v1` · `Q4_MODEL` · `Q4_PORT` · `/memory` · `/new` · `/exit`
+
+### 中文使用指南
+
 
 在本机和千问 4 聊天，让它在下一次对话中找回你的偏好和项目约定。程序在回复后提取长期事实，按六类保存，下次聊天时用中英文关键词检索，向模型提供最多两条摘要。模型还可以调用保存、搜索、最近记录和删除工具。记忆保存在外部文件，模型权重不变。只有通过本程序或接入它的客户端聊天才会使用记忆。
 
-## 选择一个下载包
-
-| 下载 | 本地聊天 | 可选 DSH 接入 |
-| --- | --- | --- |
-| [01 基础版](https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/Qwen4-Basic.zip) | 明文 JSONL | 无密码，不限制切换 |
-| [02 密码版](https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/Qwen4-Password.zip) | 加密存储，启动时解锁 | 每个本地会话单独解锁，允许切换 |
-| [03 密码与会话锁版](https://github.com/1423141313-netizen/Qwen4-Memory/raw/refs/heads/main/downloads/Qwen4-Locked.zip) | 与 02 相同 | 增加 DSH 会话模型锁 |
-
 仓库根目录默认为 01。各包的 edition.js 指定版本。下载校验值见 [SHA256SUMS](https://github.com/1423141313-netizen/Qwen4-Memory/blob/main/downloads/SHA256SUMS.txt)。三个版本分别使用用户主目录下的 `.qwen4-memory-kit/edition-1`、`edition-2`、`edition-3`。同一版本的终端和 DSH 共用一个库。程序不会扫描或导入旧库。
 
-## 快速开始
+### 安装与启动
 
 1. 准备 Node.js 22 或更新版本，以及已经加载 Qwen4 的本地 OpenAI 兼容服务。服务需要支持工具调用，响应中的 model 须和请求一致。下载包不含模型和推理服务。
 2. 解压一个版本，在 package.json 所在目录打开终端。运行 `node --test test.js` 可以先做离线自检。
