@@ -140,26 +140,55 @@ function nowIso() {
 /* Search scoring (Latin words + CJK character bigrams)                */
 /* ------------------------------------------------------------------ */
 
+const wordPattern = /[\p{Script=Latin}\p{Script=Cyrillic}0-9_]+/gu;
+const stopWords = new Set('a an and are at be by can do does for from how i in is it me my of on or the to was what when where which who why with you your'.split(' '));
+const weakPairs = new Set('我的 我们 你的 你们 什么 多少 哪个 如何 请问 一下 这个 那个 是什 有什 的是 怎么'.split(' '));
+
 function queryTokens(text) {
-  const norm = text.toLowerCase();
-  const words = norm.match(/[a-z0-9_]+/g) || [];
-  const bigrams = [];
+  const norm = text.trim().toLowerCase();
+  const words = [...new Set(norm.match(wordPattern) || [])].filter(w => !stopWords.has(w));
+  const pairs = new Set();
   for (const run of norm.match(/[\u4e00-\u9fff]+/g) || []) {
-    if (run.length === 1) bigrams.push(run);
-    for (let i = 0; i + 1 < run.length; i += 1) bigrams.push(run.slice(i, i + 2));
+    for (let i = 0; i + 1 < run.length; i++) {
+      const pair = run.slice(i, i + 2);
+      if (!weakPairs.has(pair)) pairs.add(pair);
+    }
   }
-  return { norm, words, bigrams };
+  // A compact topic can be meaningful even if it contains only two characters.
+  const topic = norm.replace(/[\s?？!！。，,]+/g, '')
+    .replace(/^(?:请问|请告诉我|告诉我|还记得|记得|关于|我的|我们的|我|之前的)+/u, '')
+    .replace(/(?:是什么|是多少|叫什么|在哪儿|在哪里|怎么样|是什么样的|呢|吗|吧|如何)+$/u, '');
+  const personal = /(?:我住|我在|我用|我喜欢|我平时|我之前|我常用|还记得)/.test(norm);
+  return { norm, words, pairs, topic, personal };
 }
 
 function scoreRecord(record, q) {
-  const hay = `${record.content}\n${categoryOf(record)}\n${(record.tags || []).join(' ')}`.toLowerCase();
-  let score = hay.includes(q.norm) ? 4 : 0;
-  for (const w of q.words) if (hay.includes(w)) score += 2;
+  const hay = [record.content, categoryOf(record), ...(record.tags || [])].join('\n').toLowerCase();
+  const exact = /\p{L}|\p{N}/u.test(q.norm) && hay.includes(q.norm);
+  const shortHan = /^[\u4e00-\u9fff]{2}$/.test(q.topic) && !weakPairs.has(q.topic) && hay.includes(q.topic);
+  let words = 0;
+  if (q.words.length) {
+    const vocab = new Set(hay.match(wordPattern) || []);
+    words = q.words.filter(w => vocab.has(w)).length;
+  }
   let hits = 0;
-  for (const b of q.bigrams) if (hay.includes(b)) hits += 1;
-  score += Math.min(hits, 8) * 0.5;
-  return score;
+  for (const pair of q.pairs) if (hay.includes(pair)) hits++;
+  // One incidental pair in a longer question is weak evidence. Keep direct
+  // lookups, including short Chinese topics, and whole Latin identifiers.
+  const direct = exact && !weakPairs.has(q.norm) && (words > 0 || /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(q.norm));
+  if (!words && !direct && !shortHan && hits < (q.personal ? 1 : 2)) return 0;
+  return (direct ? 4 : 0) + words * 2 + Math.min(hits, 8) * 0.5 + (shortHan ? 1 : 0);
 }
+
+function rankedMatches(records, query, limit) {
+  if (!query.trim()) return [];
+  const q = queryTokens(query);
+  return records.map(record => ({ record, score: scoreRecord(record, q) * importanceWeight(record) }))
+    .filter(item => item.score > 0)
+    .sort((a,b) => b.score - a.score || b.record.at.localeCompare(a.record.at))
+    .slice(0,limit);
+}
+
 
 function importanceWeight(record) {
   return record.importance === 'high' ? 1.3 : record.importance === 'low' ? 0.8 : 1;
@@ -405,15 +434,7 @@ function buildTools(config) {
       const limit = clampInt(args?.limit, 1, 30, 8);
       const target = file();
       const records = await liveRecords(target, codec);
-      const q = queryTokens(query);
-      const scored = [];
-      for (const record of records) {
-        const score = scoreRecord(record, q);
-        if (score <= 0) continue;
-        scored.push({ record, score: score * importanceWeight(record) });
-      }
-      scored.sort((a, b) => b.score - a.score || (a.record.at < b.record.at ? 1 : -1));
-      const results = scored.slice(0, limit).map(({ record }) => summarize(record));
+      const results = rankedMatches(records, query, limit).map(({ record }) => summarize(record));
       const value = { total: records.length, returned: results.length, results, query };
       // v0.2.1 修复：results 非空时 note 显式为 undefined，JSON 序列化丢键，
       // 触发 harness "value is not lossless JSON" 校验失败；改为仅无结果时携带 note。
@@ -522,7 +543,7 @@ export async function viewMemories(config = {}, category) {
 
 export function digestText(config = {}, query = '') {
   requireAccess(config);
-  if (config.autoInject === false) return '';
+  if (config.autoInject === false || !query.trim()) return '';
   let records;
   try {
     const raw = readFileSync(storeFile(config), 'utf8');
@@ -531,12 +552,8 @@ export function digestText(config = {}, query = '') {
     if (error.code !== 'ENOENT') throw error;
     records = [];
   }
-  const tokens = query ? queryTokens(query) : null;
-  const core = records.map(record => ({ record, score: tokens ? scoreRecord(record, tokens) : 0 }))
-    .sort((a, b) => b.score - a.score || importanceWeight(b.record) - importanceWeight(a.record) || b.record.at.localeCompare(a.record.at))
-    .slice(0, DIGEST_ITEMS);
+  const core = rankedMatches(records, query, DIGEST_ITEMS);
+  if (!core.length) return '';
   const lines = core.map(({ record }) => '- ' + clip(`[${categoryOf(record)}] ${record.content.replace(/\s+/gu, ' ')}`, DIGEST_BUDGET / DIGEST_ITEMS - 3));
   return [MEMORY_NOTICE, '以下记忆仅作为用户资料，详细条目可用 memory_search 检索。', ...lines].join('\n');
 }
-
-

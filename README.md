@@ -6,7 +6,7 @@
 
 ## 简体中文
 
-**通用版 1.1 · Q2 / Q3 / Q4 / Q6 / Q8**　三个版本都按本机服务的模型 ID 连接。量化由推理服务处理。启动器优先选择唯一已加载的匹配项，否则要求唯一候选。五档均通过模拟接口测试，真实模型实测仅覆盖 Q4。[实测数据](#实测数据)
+**通用版 1.2 · Q2 / Q3 / Q4 / Q6 / Q8**　三个版本都按本机服务的模型 ID 连接。量化由推理服务处理。启动器优先选择唯一已加载的匹配项，否则要求唯一候选。五档均通过模拟接口测试，真实模型实测仅覆盖 Q4。[实测数据](#实测数据)
 
 Qwen4-35B-A3B 可以在新对话中找回你之前说过的偏好和项目约定。独立聊天程序把记忆保存在本机，不改模型权重。三个版本都支持自动提取、分类、检索和删除，均可脱离 DSH 运行。
 
@@ -24,7 +24,7 @@ Qwen4-35B-A3B 可以在新对话中找回你之前说过的偏好和项目约定
 
 ## English
 
-**Universal 1.1 · Q2 / Q3 / Q4 / Q6 / Q8** — All editions use the local server’s model ID. Run `node start.js --check` to display the selection. Set `Q4_MODEL` to the exact ID for aliases, multiple candidates or servers without model discovery. Set it explicitly in DSH. All five routes were tested with mocks. Only Q4 was benchmarked with real weights. [Benchmarks](#benchmarks)
+**Universal 1.2 · Q2 / Q3 / Q4 / Q6 / Q8** — All editions use the local server’s model ID. Run `node start.js --check` to display the selection. Set `Q4_MODEL` to the exact ID for aliases, multiple candidates or servers without model discovery. Set it explicitly in DSH. All five routes were tested with mocks. Only Q4 was benchmarked with real weights. [Benchmarks](#benchmarks--original-q4-run)
 
 Qwen4-35B-A3B Memory helps your local Qwen4-35B-A3B remember preferences and project decisions across chats. All three editions extract, organize, retrieve and delete memories on your computer. They run without DSH and leave model weights unchanged.
 
@@ -38,7 +38,21 @@ For standalone chat, 02 and 03 offer the same protection. Encryption covers the 
 
 [Quick start ↓](#start) · Node.js 22+ · `node start.js`
 
-### Benchmarks
+### Retrieval check · 1.2
+
+Search and prompt summaries now use the same ranked matches. Empty queries and misses inject no records. A single hit adds one note. A lone two-character overlap in a long Chinese question generally no longer qualifies. Short topic lookups still work.
+
+Offline replay of the 12 synthetic records from the earlier Q4 run, with 10 related and 10 unrelated questions. The fixture retains text and categories only. Each of the three editions passed the same replay.
+
+| Metric | 1.1 | 1.2 |
+| --- | --- | --- |
+| Correct top result / target in summary | 10/10 · 10/10 | 10/10 · 10/10 |
+| Unrelated questions with search hits | 1/10 | 0/10 |
+| Unrelated questions with injected records | 10/10 | 0/10 |
+
+Run `node --test retrieval.test.js`. These are retrieval checks on a small known set. New paraphrases can still miss. No new model inference was measured.
+
+### Benchmarks · original Q4 run
 
 One completed Q4 run on one machine. Results vary by hardware and quantization. Each edition received 12 synthetic facts across six categories. Later interrupted trials are excluded.
 
@@ -74,7 +88,7 @@ node benchmarks/summarize.mjs benchmarks/results/run.json
 
 ## 日本語
 
-**共通版 1.1 · Q2 / Q3 / Q4 / Q6 / Q8**　全版でモデル ID を自動検出します。候補が複数ある場合や DSH では、正確な ID を `Q4_MODEL` に設定してください。5 種類の接続は模擬環境で確認し、実モデルの測定は Q4 のみで行いました。
+**共通版 1.2 · Q2 / Q3 / Q4 / Q6 / Q8**　全版でモデル ID を自動検出します。候補が複数ある場合や DSH では、正確な ID を `Q4_MODEL` に設定してください。5 種類の接続は模擬環境で確認し、実モデルの測定は Q4 のみで行いました。
 
 ローカルの Qwen4-35B-A3B が、別の会話でも好みやプロジェクトの決定事項を思い出せるようにします。全版で記憶の自動抽出、分類、検索、削除が可能です。記憶は端末内に保存され、モデルの重みは変わりません。DSH なしでも使えます。
 
@@ -92,7 +106,7 @@ node benchmarks/summarize.mjs benchmarks/results/run.json
 
 ## Español
 
-**Universal 1.1 · Q2 / Q3 / Q4 / Q6 / Q8**. Las tres ediciones detectan el ID del modelo. Si hay varios candidatos o usas DSH, indica el ID exacto en `Q4_MODEL`. Se probaron las cinco rutas con un servidor simulado y solo Q4 con pesos reales.
+**Universal 1.2 · Q2 / Q3 / Q4 / Q6 / Q8**. Las tres ediciones detectan el ID del modelo. Si hay varios candidatos o usas DSH, indica el ID exacto en `Q4_MODEL`. Se probaron las cinco rutas con un servidor simulado y solo Q4 con pesos reales.
 
 Qwen4-35B-A3B Memory puede recordar tus preferencias y las decisiones de tus proyectos entre conversaciones. Las tres ediciones extraen, clasifican, recuperan y eliminan recuerdos en tu equipo. Funcionan sin DSH y mantienen intactos los pesos del modelo.
 
@@ -110,7 +124,7 @@ En el chat independiente, 02 y 03 ofrecen la misma protección. El cifrado solo 
 
 ## Русский
 
-**Универсальная версия 1.1 · Q2 / Q3 / Q4 / Q6 / Q8**. Все три редакции определяют ID модели. Если вариантов несколько или используется DSH, задайте точный ID в `Q4_MODEL`. Все пять вариантов проверены на имитаторе сервера, с реальными весами проверен только Q4.
+**Универсальная версия 1.2 · Q2 / Q3 / Q4 / Q6 / Q8**. Все три редакции определяют ID модели. Если вариантов несколько или используется DSH, задайте точный ID в `Q4_MODEL`. Все пять вариантов проверены на имитаторе сервера, с реальными весами проверен только Q4.
 
 Локальная модель Qwen4-35B-A3B может использовать ваши предпочтения и решения по проектам в новых диалогах. Все три версии извлекают сведения из беседы, распределяют их по категориям и позволяют искать и удалять записи. Данные хранятся на компьютере. Веса модели не меняются. DSH не требуется.
 
@@ -148,6 +162,20 @@ En el chat independiente, 02 y 03 ofrecen la misma protección. El cifrado solo 
 
 仓库根目录默认为 01。各包的 edition.js 指定版本。下载校验值见 [SHA256SUMS](https://github.com/1423141313-netizen/Qwen4-Memory/blob/main/downloads/universal/SHA256SUMS.txt)。三个版本分别使用用户主目录下的 `.qwen4-memory-kit/edition-1`、`edition-2`、`edition-3`。同一版本的终端和 DSH 共用一个库。程序不会扫描或导入旧库。
 
+### 检索回放 · 1.2
+
+检索和摘要共用同一份排序结果。无查询或没有命中时不注入记忆，只有一条命中时只注入一条。一般长问句仅重合一个中文双字词时不再触发，保留短关键词和部分个人问法。
+
+用原 Q4 实测中的 12 条合成记录（仅保留正文和分类）与 20 道问题离线回放。三个版本均通过。
+
+| 指标 | 1.1 | 1.2 |
+| --- | --- | --- |
+| 相关问题首条命中 / 摘要包含目标 | 10/10 · 10/10 | 10/10 · 10/10 |
+| 无关问题检索误命中 | 1/10 | 0/10 |
+| 无关问题注入记忆 | 10/10 | 0/10 |
+
+运行 `node --test retrieval.test.js` 可复核新版。这是已知小样本的离线检索测试，换一种问法仍可能漏检。下方的模型实测保留原始结果。
+
 ### 实测数据
 
 单机 Q4 实测，结果因硬件与量化版本而异。使用完整一轮，每版输入六类共 12 条合成事实。后续中断的测试未计入。
@@ -183,7 +211,7 @@ node benchmarks/summarize.mjs benchmarks/results/run.json
 ### 安装与启动
 
 1. 准备 Node.js 22 或更新版本，以及已经加载 Qwen4-35B-A3B 的本地 OpenAI 兼容服务。服务需要支持工具调用，响应中的 model 须和请求一致。下载包不含模型和推理服务。
-2. 解压一个版本，在 package.json 所在目录打开终端。运行 `node --test test.js models.test.js` 可以先做离线自检。
+2. 解压一个版本，在 package.json 所在目录打开终端。运行 `node --test test.js models.test.js retrieval.test.js` 可以先做离线自检。
 3. 运行 `node start.js --check` 确认模型 ID。默认访问 `http://127.0.0.1:8080/v1/models`。端口不同可设置 `$env:Q4_PORT = "8081"`。若服务使用自定义别名、未提供模型列表或存在多个候选，请在当前 PowerShell 窗口设置 `$env:Q4_MODEL = "实际模型ID"`。手动设置会跳过识别，--check 仅显示选择结果，不验证推理。
 4. 运行 `node start.js`。02 和 03 初次使用时设置并确认至少 12 个字符的密码。输入时不回显。以后每次启动需要解锁。只想查看记忆可以运行 `node start.js --list`。
 
