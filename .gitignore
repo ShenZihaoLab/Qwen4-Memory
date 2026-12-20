@@ -1,0 +1,12 @@
+node_modules/
+.env*
+*.jsonl
+*.q4m
+*.lock
+.tmp-memory-*
+*.log
+*.bak*
+.qwen4-memory-kit/
+*.pem
+*.key
+*.local.*

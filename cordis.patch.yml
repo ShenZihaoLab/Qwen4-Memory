@@ -1,0 +1,4 @@
+- insert:
+    - id: qwen4-memory-kit
+      name: 'qwen4-memory-kit'
+      config: {}

@@ -1,0 +1,26 @@
+{
+  "name": "qwen4-memory-kit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local long-term memory for Qwen4",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dsh.js",
+  "exports": {
+    ".": "./dsh.js",
+    "./memory": "./memory.js",
+    "./chat": "./local-chat.js",
+    "./vault": "./vault.js"
+  },
+  "scripts": {
+    "start": "node local-chat.js",
+    "test": "node --test test.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
