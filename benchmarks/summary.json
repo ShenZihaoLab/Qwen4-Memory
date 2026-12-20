@@ -1,0 +1,68 @@
+{
+  "timings": {
+    "basicJsonl": {
+      "facts": 12,
+      "inline": 9,
+      "attempts": 3,
+      "saved": 12,
+      "successfulPostReplyMs": [
+        5555.266,
+        5829.458,
+        5887.314
+      ],
+      "meanMs": 5757.346,
+      "maxMs": 5887.314
+    },
+    "passwordQ4m": {
+      "facts": 12,
+      "inline": 8,
+      "attempts": 4,
+      "saved": 11,
+      "successfulPostReplyMs": [
+        4805.587,
+        5077.876,
+        4470.916
+      ],
+      "meanMs": 4784.793,
+      "maxMs": 5077.876
+    }
+  },
+  "related": {
+    "n": 10,
+    "top1": 10,
+    "answerKeyword": 10
+  },
+  "unrelated": {
+    "n": 10,
+    "falseHits": 1,
+    "injectedWithoutHit": 9,
+    "mentions": 0
+  },
+  "promptTokens": {
+    "history": 1823,
+    "digest": 1163,
+    "reductionPercent": 36.2
+  },
+  "ioMs": [
+    {
+      "n": 30,
+      "avgMs": 5.982
+    },
+    {
+      "n": 30,
+      "avgMs": 6.003
+    },
+    {
+      "n": 100,
+      "avgMs": 0.25
+    },
+    {
+      "n": 100,
+      "avgMs": 0.304
+    },
+    {
+      "n": 12,
+      "avgMs": 122.54
+    }
+  ]
+}

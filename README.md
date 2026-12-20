@@ -34,6 +34,38 @@ For standalone chat, 02 and 03 offer the same protection. Encryption covers the 
 
 [Quick start ↓](#start) · Node.js 22+ · `node local-chat.js`
 
+### Benchmarks
+
+One completed Q4 run on one machine. Results vary by hardware and quantization. Each edition received 12 synthetic facts across six categories. Later interrupted trials are excluded.
+
+Windows 11 Pro · Ryzen 9 5900HX · 31.86 GiB RAM · RTX 3080 Laptop 16 GiB · Node.js 24.22.3 · `127.0.0.1:8080` · `qwen4-35b-a3b-custom-modelscope-q4-xl-t2`
+
+```mermaid
+flowchart LR
+  A[User input] --> B[Keyword lookup and up to two notes] --> C[Local Qwen4]
+  C --> D[Reply] --> E[Extract and classify if no inline change] --> F[Local file]
+  F --> B
+```
+
+| Measurement | Result |
+| --- | --- |
+| Facts saved, Basic / Password | 12/12 · 11/12 |
+| Successful post-reply extraction + write, mean / max | Basic 5757.346 / 5887.314 ms · Password 4784.793 / 5077.876 ms |
+| Basic, fresh chats | Top-1 retrieval 10/10 · answer keyword 10/10 |
+| Basic, unrelated questions | 1/10 false search hits · 9/10 received notes despite no hit · 0/10 replies mentioned synthetic facts |
+| Same query, 12 prior exchanges vs 2 notes | 1823 → 1163 prompt tokens (−36.2%). KV savings estimated by token ratio only. Actual bytes unmeasured. |
+| Mean local I/O, Basic / Password | Write 5.982 / 6.003 ms (30 each) · read 0.250 / 0.304 ms (100 each) |
+| Password unlock | 122.540 ms mean (12 trials) |
+
+Basic saved 9 facts inline and Password saved 8. Each had only 3 successful post-reply writes. Timing excludes reply generation and one Password attempt without a write. Different inputs prevent attributing extraction speed to encryption.
+
+Reproduce from the full repository with the model loaded. Substitute the exact served ID. [Measured summary](benchmarks/summary.json)
+
+```sh
+node benchmarks/run-benchmark.mjs --port 8080 --model qwen4-35b-a3b-custom-modelscope-q4-xl-t2 --output benchmarks/results/run.json
+node benchmarks/summarize.mjs benchmarks/results/run.json
+```
+
 <a id="ja"></a>
 
 ## 日本語
@@ -103,6 +135,38 @@ En el chat independiente, 02 y 03 ofrecen la misma protección. El cifrado solo 
 在本机和 Qwen4-35B-A3B 聊天，让它在下一次对话中找回你的偏好和项目约定。程序在回复后提取长期事实，按六类保存，下次聊天时用中英文关键词检索，向模型提供最多两条摘要。模型还可以调用保存、搜索、最近记录和删除工具。记忆保存在外部文件，模型权重不变。只有通过本程序或接入它的客户端聊天才会使用记忆。本项目为 Qwen4-35B-A3B 提供本地长期记忆；接入 DSH 时需使用相同的模型配置。
 
 仓库根目录默认为 01。各包的 edition.js 指定版本。下载校验值见 [SHA256SUMS](https://github.com/1423141313-netizen/Qwen4-Memory/blob/main/downloads/SHA256SUMS.txt)。三个版本分别使用用户主目录下的 `.qwen4-memory-kit/edition-1`、`edition-2`、`edition-3`。同一版本的终端和 DSH 共用一个库。程序不会扫描或导入旧库。
+
+### 实测数据
+
+单机 Q4 实测，结果因硬件与量化版本而异。使用完整一轮，每版输入六类共 12 条合成事实。后续中断的测试未计入。
+
+Windows 11 Pro · Ryzen 9 5900HX · 31.86 GiB RAM · RTX 3080 Laptop 16 GiB · Node.js 24.22.3 · `127.0.0.1:8080` · `qwen4-35b-a3b-custom-modelscope-q4-xl-t2`
+
+```mermaid
+flowchart LR
+  A[用户输入] --> B[关键词检索并注入最多两条摘要] --> C[本地千问]
+  C --> D[显示回复] --> E[若本轮未修改记忆则异步提取分类] --> F[本地文件]
+  F --> B
+```
+
+| 指标 | 实测结果 |
+| --- | --- |
+| 保存的事实数，基础版 / 密码版 | 12/12 · 11/12 |
+| 回复后成功提取并写入，平均 / 最大 | 基础版 5757.346 / 5887.314 ms · 密码版 4784.793 / 5077.876 ms |
+| 基础版，每题重新开始对话 | 首条检索命中 10/10 · 答案包含目标词 10/10 |
+| 基础版，无关问题 | 检索误命中 1/10 · 另有 9/10 未命中仍注入摘要 · 回复提及合成记忆 0/10 |
+| 同一问题，12 轮历史与两条摘要对比 | 输入从 1823 降至 1163 Token，减少 36.2%。KV 缓存节省仅按 Token 比例估算，实际字节数未测。 |
+| 本地读写均值，基础版 / 密码版 | 写入 5.982 / 6.003 ms（各 30 次）· 读取 0.250 / 0.304 ms（各 100 次） |
+| 密码版解锁 | 平均 122.540 ms（12 次） |
+
+基础版有 9 条、密码版有 8 条在回复过程中直接保存。两版各有 3 次成功的回复后写入计时，不计回复生成时间和密码版一次未写入的尝试。计时输入不同，不能据此判断加密让提取更快。
+
+复现时下载完整仓库，先加载本地模型，将命令中的 ID 换成实际服务 ID。[查看实测汇总](benchmarks/summary.json)
+
+```sh
+node benchmarks/run-benchmark.mjs --port 8080 --model qwen4-35b-a3b-custom-modelscope-q4-xl-t2 --output benchmarks/results/run.json
+node benchmarks/summarize.mjs benchmarks/results/run.json
+```
 
 ### 安装与启动
 

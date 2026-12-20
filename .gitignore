@@ -10,3 +10,4 @@ node_modules/
 *.pem
 *.key
 *.local.*
+benchmarks/results/
