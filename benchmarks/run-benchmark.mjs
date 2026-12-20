@@ -210,7 +210,7 @@ function extractArchives(temp) {
     if (process.platform === 'win32') {
       const quote = value => `'${value.replaceAll("'", "''")}'`;
       result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-        `Expand-Archive -LiteralPath ${quote(source)} -DestinationPath ${quote(destination)} -Force`], { encoding: 'utf8', windowsHide: true });
+        `Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory(${quote(source)}, ${quote(destination)})`], { encoding: 'utf8', windowsHide: true });
     } else {
       result = spawnSync('unzip', ['-q', '-o', source, '-d', destination], { encoding: 'utf8' });
     }
@@ -238,10 +238,15 @@ async function ingest(label, modules, config) {
     const replyMs = performance.now() - replyStart;
     const toolNames = turn.messages.flatMap(message => (message.tool_calls || []).map(call => call.function?.name || 'unknown'));
     let retainMs = null;
-    let savedReturned = null;
+    let savedReturned = null, extractionFailed = false;
     if (!turn.changedMemory) {
       const retainStart = performance.now();
-      savedReturned = await retainTurn(fact.text, turn.reply, { config });
+      try {
+        savedReturned = await retainTurn(fact.text, turn.reply, { config });
+      } catch (error) {
+        extractionFailed = true;
+        console.warn(label, fact.id, error.message);
+      }
       retainMs = performance.now() - retainStart;
     }
     const after = await viewMemories(config);
@@ -249,17 +254,18 @@ async function ingest(label, modules, config) {
     rows.push({
       id: fact.id, expectedCategory: fact.category, syntheticUserText: fact.text,
       assistantReply: turn.reply, replyMs: round(replyMs), changedMemoryInline: turn.changedMemory,
-      toolCallsDuringReply: toolNames, extractionWriteMs: round(retainMs), savedReturned,
+      toolCallsDuringReply: toolNames, extractionWriteMs: round(retainMs), savedReturned, extractionFailed,
       newlySaved: added.length, stored: added.map(({ id, category, content }) => ({ id, category, content })),
     });
   }
   const records = await viewMemories(config);
-  const extractionTimes = rows.filter(row => row.extractionWriteMs !== null).map(row => row.extractionWriteMs);
+  const extractionTimes = rows.filter(row => row.extractionWriteMs !== null && row.newlySaved > 0 && !row.extractionFailed).map(row => row.extractionWriteMs);
   return {
     edition: label, storeRecordCount: records.length,
     newRecordsByFact: rows.filter(row => row.newlySaved === 1).length,
     classificationMatches: rows.filter(row => row.stored[0]?.category === row.expectedCategory).length,
     categories: Object.fromEntries(modules.memory.MEMORY_CATEGORIES.map(category => [category, records.filter(record => record.category === category).length])),
+    failedExtractions: rows.filter(row => row.extractionFailed).length,
     extractionAndWrite: stats(extractionTimes),
     replyGenerationExcluded: stats(rows.map(row => row.replyMs)),
     rows,

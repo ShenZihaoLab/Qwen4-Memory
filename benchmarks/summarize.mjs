@@ -10,10 +10,10 @@ const { plainWrite, encryptedWrite, plainRead, encryptedRead, unlockExistingEncr
 const timings = {};
 for (const [edition, { rows }] of Object.entries(r.ingestion)) {
   const attempts = rows.filter(x => Number.isFinite(x.extractionWriteMs));
-  const ms = attempts.filter(x => x.newlySaved > 0).map(x => x.extractionWriteMs);
+  const ms = attempts.filter(x => x.newlySaved > 0 && !x.extractionFailed).map(x => x.extractionWriteMs);
   timings[edition] = {
     facts: rows.length, inline: rows.filter(x => x.changedMemoryInline).length,
-    attempts: attempts.length, saved: rows.reduce((n,x) => n+x.newlySaved,0),
+    attempts: attempts.length, failures: attempts.filter(x => x.extractionFailed).length, saved: rows.reduce((n,x) => n+x.newlySaved,0),
     successfulPostReplyMs: ms,
     meanMs: ms.length ? +(ms.reduce((a,b) => a+b)/ms.length).toFixed(3) : null,
     maxMs: ms.length ? Math.max(...ms) : null

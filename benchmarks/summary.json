@@ -4,6 +4,7 @@
       "facts": 12,
       "inline": 9,
       "attempts": 3,
+      "failures": 0,
       "saved": 12,
       "successfulPostReplyMs": [
         5555.266,
@@ -17,6 +18,7 @@
       "facts": 12,
       "inline": 8,
       "attempts": 4,
+      "failures": 0,
       "saved": 11,
       "successfulPostReplyMs": [
         4805.587,
