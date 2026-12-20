@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Local long-term memory for Qwen4",
+  "description": "Local long-term memory for Qwen4-35B-A3B",
   "engines": {
     "node": ">=22"
   },
