@@ -13,7 +13,37 @@ test('explicit aliases, ambiguous lists and wrong families', async () => {
   await assert.rejects(resolveModel({Q4_PORT:65536}));
 });
 
-for (const quant of ['Q2_K','Q3_K_M','UD-Q4_K_XL','Q6_K','Q8_0']) {
+test('only Qwen4-35B-A3B is auto-selected, regardless of quantization suffix', () => {
+  for (const id of ['Qwen4-35B-A3B', 'org/Qwen-4-35B-A3B-NextQuant', 'Qwen4-35B-A3B-UD-IQ4_XS',
+    'Qwen4-35B-A3B-UD-IQ3_XXS','Qwen4-35B-A3B-UD-Q8_K_XL','Qwen4-35B-A3B-GSQ-RCO-IQ3_S']) {
+    assert.equal(chooseModel([{id}]),id);
+  }
+  for (const id of ['Qwen4','Qwen4-32B','Qwen4-35B-A5B','Qwen4-235B-A22B','Qwen4.5-35B-A3B','Qwen4-35B-A3B-Embedding','Qwen4-35B-A3B-mmproj','Qwen4-35B-A3B-projection']) {
+    assert.throws(()=>chooseModel([{id}]),/Q4_MODEL/);
+  }
+  assert.throws(()=>chooseModel([{id:'Qwen4-35B-A3B-Q4',status:'unloaded'}]));
+  assert.throws(()=>chooseModel([{id:'Qwen4-35B-A3B-chat'},{id:'Custom',status:'loaded'}]));
+  assert.throws(()=>chooseModel([{id:'Qwen4-35B-A3B-chat'},{id:'Qwen4-35B-A3B-Q8'}]));
+});
+
+test('list exact aliases without reading memory or making inference requests',async t=>{
+  const ids=['Compact','Balanced','Ultra','ModelScope-Q4-XL-T1-test','UD-Q4_K_XL T2'];
+  const server=createServer((req,res)=>{
+    assert.equal(req.url,'/v1/models');
+    res.end(JSON.stringify({data:ids.map(id=>({id}))}));
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>server.close());
+  const { execFile }=await import('node:child_process');
+  const { promisify }=await import('node:util');
+  const env={...process.env,Q4_MODEL:ids[3],Q4_PORT:String(server.address().port)};
+  const run=flag=>promisify(execFile)(process.execPath,['start.js',flag],{cwd:new URL('.',import.meta.url),env});
+  assert.deepEqual(JSON.parse((await run('--models')).stdout),ids);
+  assert.equal((await run('--check')).stdout.trim(),'Q4_MODEL = '+ids[3]);
+  assert.throws(()=>chooseModel(ids.map(id=>({id}))),/Q4_MODEL/);
+});
+
+for (const quant of ['Q2_K','Q3_K_M','UD-Q4_K_XL','UD-Q5_K_XL','Q6_K','Q8_0','GSQ-RCO-IQ2_S','future-example']) {
   test('loopback discovery and chat: ' + quant, async t => {
     const id = 'Qwen4-35B-A3B-' + quant + '.gguf';
     let actual;

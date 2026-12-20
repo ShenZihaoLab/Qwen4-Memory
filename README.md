@@ -6,7 +6,7 @@
 
 ## 简体中文
 
-**通用版 1.2.1 · Q2 / Q3 / Q4 / Q6 / Q8**　本地推理服务负责加载量化模型，启动器按模型 ID 连接。五种量化配置均已通过模拟接口测试，真实权重测试仅覆盖 Q4。[实测数据](#实测数据)
+**通用版 1.3.0 · 仅面向 Qwen4-35B-A3B**　三个版本均按本地服务提供的模型 ID 连接，不限定量化后缀。量化文件由推理服务加载。[量化与自定义名称](#quant) · [实测数据](#实测数据)
 
 Qwen4 Memory 在本机保存偏好和项目约定，供 Qwen4-35B-A3B 跨会话检索。三个版本均支持自动提取、分类、检索和删除，可独立运行，也可接入 DeepSeek Harness。
 
@@ -24,7 +24,7 @@ Qwen4 Memory 在本机保存偏好和项目约定，供 Qwen4-35B-A3B 跨会话�
 
 ## English
 
-**Universal 1.2.1 · Q2 / Q3 / Q4 / Q6 / Q8** — All editions use the local server’s model ID. Run `node start.js --check` to display the selection. Set `Q4_MODEL` to the exact ID for aliases, multiple candidates or servers without model discovery. Set it explicitly in DeepSeek Harness. All five routes were tested with mocks. Only Q4 was benchmarked with real weights. [Benchmarks](#benchmarks--original-q4-run)
+**1.3.0 · Qwen4-35B-A3B only**. All three editions use the local server’s model ID. Quantization suffixes are unrestricted. The server must load the weights and support tool calling. [Model IDs and aliases](#model-ids) · [Benchmarks](#benchmarks--original-q4-run)
 
 Qwen4-35B-A3B Memory helps your local Qwen4-35B-A3B remember preferences and project decisions across chats. All three editions extract, organize, retrieve and delete memories on your computer. They run without DeepSeek Harness and leave model weights unchanged.
 
@@ -37,6 +37,16 @@ Qwen4-35B-A3B Memory helps your local Qwen4-35B-A3B remember preferences and pro
 For standalone chat, 02 and 03 offer the same protection. Encryption covers the memory file only. Chat logs may still contain sensitive information.
 
 [Quick start ↓](#start) · Node.js 22+ · `node start.js`
+
+<a id="model-ids"></a>
+
+### Quantization and model IDs
+
+Q2–Q8 are broad labels. For example, `UD-Q4_K_XL` and `UD-IQ4_XS` are distinct names. Presets such as Compact, Balanced and Ultra do not identify exact weights. Check the inference server’s model details.
+
+1. Load a Qwen4-35B-A3B chat model locally. Run `node start.js --models` to list service IDs without opening the memory store. The list may include other models.
+2. Use `node start.js --check` to show the selected ID. Automatic selection requires an unambiguous Qwen4-35B-A3B candidate. For custom aliases, verify the underlying model and set `Q4_MODEL` to the exact server ID. DeepSeek Harness requires the same explicit configuration.
+3. Run `node start.js`. The server must support OpenAI-compatible chat completions, tool calling and the same response model ID. New suffixes need no code changes. Mock ID tests do not validate weights. The only real run used `qwen4-35b-a3b-custom-modelscope-q4-xl-t2`.
 
 ### DeepSeek Harness integration · 1.2.1
 
@@ -92,7 +102,7 @@ node benchmarks/summarize.mjs benchmarks/results/run.json
 
 ## 日本語
 
-**共通版 1.2.1 · Q2 / Q3 / Q4 / Q6 / Q8**　全版でモデル ID を自動検出します。候補が複数ある場合や DeepSeek Harness では、正確な ID を `Q4_MODEL` に設定してください。5 種類の接続は模擬環境で確認し、実モデルの測定は Q4 のみで行いました。
+**1.3.0 · Qwen4-35B-A3B 専用**　量子化名の制限はありません。ツール呼び出し対応のローカルサービスでモデルを読み込み、`node start.js --models` で ID を確認してください。別名や DeepSeek Harness では `Q4_MODEL` に正確な ID を設定します。実測は Q4 の一構成のみです。
 
 ローカルの Qwen4-35B-A3B が、別の会話でも好みやプロジェクトの決定事項を思い出せるようにします。全版で記憶の自動抽出、分類、検索、削除が可能です。記憶は端末内に保存され、モデルの重みは変わりません。DeepSeek Harness なしでも使えます。
 
@@ -110,7 +120,7 @@ node benchmarks/summarize.mjs benchmarks/results/run.json
 
 ## Español
 
-**Universal 1.2.1 · Q2 / Q3 / Q4 / Q6 / Q8**. Las tres ediciones detectan el ID del modelo. Si hay varios candidatos o usas DeepSeek Harness, indica el ID exacto en `Q4_MODEL`. Se probaron las cinco rutas con un servidor simulado y solo Q4 con pesos reales.
+**1.3.0 · Solo Qwen4-35B-A3B**. Las tres ediciones admiten sufijos de cuantización nuevos si el servidor local carga el modelo y permite llamadas a herramientas. Usa `node start.js --models` para ver los IDs. Para alias o DeepSeek Harness, configura `Q4_MODEL` con el ID exacto. Solo se midió una variante Q4 con pesos reales.
 
 Qwen4-35B-A3B Memory puede recordar tus preferencias y las decisiones de tus proyectos entre conversaciones. Las tres ediciones extraen, clasifican, recuperan y eliminan recuerdos en tu equipo. Funcionan sin DeepSeek Harness y mantienen intactos los pesos del modelo.
 
@@ -128,7 +138,7 @@ En el chat independiente, 02 y 03 ofrecen la misma protección. El cifrado solo 
 
 ## Русский
 
-**Универсальная версия 1.2.1 · Q2 / Q3 / Q4 / Q6 / Q8**. Все три редакции определяют ID модели. Если вариантов несколько или используется DeepSeek Harness, задайте точный ID в `Q4_MODEL`. Все пять вариантов проверены на имитаторе сервера, с реальными весами проверен только Q4.
+**1.3.0 · Только Qwen4-35B-A3B**. Суффикс квантования не ограничен. Локальный сервер должен загрузить модель и поддерживать вызовы инструментов. Команда `node start.js --models` выводит ID. Для псевдонима или DeepSeek Harness укажите точный ID в `Q4_MODEL`. С реальными весами проверена одна сборка Q4.
 
 Локальная модель Qwen4-35B-A3B может использовать ваши предпочтения и решения по проектам в новых диалогах. Все три версии извлекают сведения из беседы, распределяют их по категориям и позволяют искать и удалять записи. Данные хранятся на компьютере. Веса модели не меняются. DeepSeek Harness не требуется.
 
@@ -165,6 +175,39 @@ En el chat independiente, 02 y 03 ofrecen la misma protección. El cifrado solo 
 [旧版 1.0 与原始校验值](https://github.com/1423141313-netizen/Qwen4-Memory/tree/main/downloads)保留用于复现实测。通用版沿用同版次的存储目录，更换量化不会清空记忆。
 
 仓库根目录默认为 01。各包的 edition.js 指定版本。下载校验值见 [SHA256SUMS](https://github.com/1423141313-netizen/Qwen4-Memory/blob/main/downloads/universal/SHA256SUMS.txt)。三个版本分别使用用户主目录下的 `.qwen4-memory-kit/edition-1`、`edition-2`、`edition-3`。同一版本的终端和 DeepSeek Harness 共用一个库。程序不会扫描或导入旧库。
+
+<a id="quant"></a>
+
+### 量化版本与自定义名称
+
+01 基础版、02 密码版、03 密码与会话锁版使用相同的模型选择逻辑。**自动发现只匹配 Qwen4-35B-A3B，不按量化后缀筛选。** 已有或未来的量化版本只要能由本地服务加载，并满足下方接口要求，就能沿用同一个记忆库客户端。更换量化不改变同一版次的记忆目录。
+
+| 界面或文件中的名称示例 | 如何理解与接入 |
+| --- | --- |
+| Q2、Q3、Q4、Q5、Q6、Q8 | 量化档位的简写，不能唯一确定文件、算法或体积。例如 Q4 不能直接等同于 UD-Q4_K_XL。 |
+| UD-Q4_K_XL、UD-IQ4_XS、UD-IQ3_XXS、UD-Q5_K_XL、UD-Q6_K_XL、UD-Q8_K_XL | 不同的量化名称。只要服务 ID 包含完整型号，启动器就按型号发现，无需登记每种后缀。 |
+| GSQ-RCO-IQ2_S、GSQ-RCO-IQ3_XXS、GSQ-RCO-IQ3_S | 同样按完整型号识别。开发者可以使用不同前缀或后缀。 |
+| Compact、Balanced、Ultra | 推理应用的预设名。请在模型详情中核对实际权重，不能仅凭名称或下载大小断定具体量化。 |
+| ModelScope-Q4-XL-T1-test、ModelScope-Q4-XL-T2、UD-Q4_K_XL T1 / T2 | 可能是自定义显示名称。若服务 ID 也省略了完整型号，确认底层模型后手动指定 ID。 |
+| 名称包含 projection 或 mmproj | 启动器不自动选取此类候选。请确认哪个 ID 提供完整对话服务，避免将单独的投影组件用作对话模型。 |
+
+**查看实际 ID**　加载本地模型后，在解压目录运行以下命令。第一条仅查询本地 `/v1/models`，不读取记忆或发起推理。列表可能包含其他型号。
+
+```powershell
+node start.js --models
+node start.js --check
+```
+
+启动器优先使用服务明确标记为已加载的唯一匹配项。未提供加载状态时，要求候选唯一。多个候选、显示别名或服务不提供模型列表时，可手动指定。以下示例仅适用于服务确实返回该 ID 的情况。
+
+```powershell
+$env:Q4_MODEL = 'qwen4-35b-a3b-custom-modelscope-q4-xl-t2'
+node start.js
+```
+
+手动设置会跳过名称自动识别，使用前请核对底层型号。`--check` 只显示选择结果，无法鉴定权重。恢复自动选择可在当前 PowerShell 窗口运行 `Remove-Item Env:Q4_MODEL -ErrorAction SilentlyContinue`。DeepSeek Harness 需在宿主环境中显式配置相同的模型 ID 和端口。独立启动器不会修改宿主配置。
+
+**兼容条件与实测范围**　本地服务须支持 OpenAI 兼容的聊天接口、工具调用，并在响应中返回与请求一致的模型 ID。自动整理依赖模型按要求返回 JSON。仅有一次完整真实权重基准，服务 ID 为 `qwen4-35b-a3b-custom-modelscope-q4-xl-t2`。其他名称用于说明和模拟接口测试，不能据此认定每个权重文件均已实测。
 
 ### DeepSeek Harness 宿主验证 · 1.2.1
 
