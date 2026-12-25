@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B Memory · 本地长期记忆
 
+![Qwen4-Memory 概览：给本地 Qwen4-35B-A3B 的长期记忆](assets/screenshots/01-overview.png)
+
 [简体中文](#zh) · [English](#en) · [日本語](#ja) · [Español](#es) · [Русский](#ru)
 
 <a id="zh"></a>
@@ -9,6 +11,19 @@
 **通用版 1.3.1 · 仅面向 Qwen4-35B-A3B**　三个版本均按本地服务提供的模型 ID 连接，不限定量化后缀。量化文件由推理服务加载。[量化与自定义名称](#quant) · [实测数据](#实测数据)
 
 Qwen4 Memory 在本机保存偏好和项目约定，供 Qwen4-35B-A3B 跨会话检索。三个版本均支持自动提取、分类、检索和删除，可独立运行，也可接入 DeepSeek Harness。
+
+### 一眼看懂
+
+| 你可能关心的问题 | 结果 |
+| --- | --- |
+| 跨会话记得住吗？ | 基础版保存 **12/12** 条合成事实；每题新开会话仍可找回目标记忆，首条命中 **10/10**，同步截图见下方[实测数据](#实测数据)。 |
+| 会不会更费上下文？ | 同一问题的输入从 12 轮历史 **1823** Token 降到两条摘要 **1163** Token，减少 **36.2%**（KV 缓存节省仅按 Token 比例估算）。 |
+| 会乱注入无关记忆吗？ | 离线重放 20 个问题，v1.2 无关问题误注入 **0/10**（v1.1 曾为 10/10）。 |
+| 记忆存在哪里？ | 只存本机 `~/.qwen4-memory-kit`；中文或英文关键词检索，最多向模型注入两条摘要。 |
+| 会和别的记忆插件冲突吗？ | 存储独立，可与 `dsh-mnemon` 等记忆插件同时安装，不共用也不互相覆盖记忆。 |
+| 要额外服务吗？ | Node.js 22+，零运行时依赖；不需要向量数据库或云端 API，模型权重不变。 |
+
+数据来自单机单次 Q4 实测，完整条件、失败记录与复现脚本见[实测数据](#实测数据)。
 
 | 版本与下载 | 存储与访问控制 |
 | --- | --- |
@@ -71,6 +86,8 @@ Run `node --test retrieval.test.js`. These are retrieval checks on a small known
 One completed Q4 run on one machine. Results vary by hardware and quantization. Each edition received 12 synthetic facts across six categories. Later interrupted trials are excluded.
 
 Windows 11 Pro · Ryzen 9 5900HX · 31.86 GiB RAM · RTX 3080 Laptop 16 GiB · Node.js 24.22.3 · `127.0.0.1:8080` · `qwen4-35b-a3b-custom-modelscope-q4-xl-t2`
+
+![Qwen4-Memory 单机 Q4 实测数据：事实保存、检索命中、Token 节省与延迟](assets/screenshots/03-benchmarks.png)
 
 ```mermaid
 flowchart LR
@@ -236,6 +253,8 @@ node start.js
 单机 Q4 实测，结果因硬件与量化版本而异。使用完整一轮，每版输入六类共 12 条合成事实。后续中断的测试未计入。
 
 Windows 11 Pro · Ryzen 9 5900HX · 31.86 GiB RAM · RTX 3080 Laptop 16 GiB · Node.js 24.22.3 · `127.0.0.1:8080` · `qwen4-35b-a3b-custom-modelscope-q4-xl-t2`
+
+![Qwen4-Memory 单机 Q4 实测数据：事实保存、检索命中、Token 节省与延迟](assets/screenshots/03-benchmarks.png)
 
 ```mermaid
 flowchart LR
